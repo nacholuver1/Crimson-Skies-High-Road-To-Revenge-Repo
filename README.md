@@ -30,6 +30,9 @@ menu's **Demos** (Microsoft's demo launcher, `cdx.xbe`) is not translated; picki
 4. The first start translates the game's code for your PC behind a progress window (a few minutes, about 1
    on an 8-core CPU; once). Later starts take a few seconds.
 
+**To quit,** press **Alt+F4** (any display mode); in a window, its close button works too. The game's menus have no
+quit option.
+
 Needs Windows 10 or 11, 64-bit, and a Direct3D 12 GPU. The player guide is [release/README.txt](release/README.txt).
 
 ### Steam Deck and Linux
