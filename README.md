@@ -33,6 +33,10 @@ menu's **Demos** (Microsoft's demo launcher, `cdx.xbe`) is not translated; picki
 **To quit,** press **Alt+F4** (any display mode); in a window, its close button works too. The game's menus have no
 quit option.
 
+**Streaming:** the game restarts itself between the menus and each level (the Xbox rebooted there too), so a stream
+of the game window (Discord's **Applications** tab) can stop at a loading screen. Share your whole screen instead
+(the **Screens** tab).
+
 Needs Windows 10 or 11, 64-bit, and a Direct3D 12 GPU. The player guide is [release/README.txt](release/README.txt).
 
 ### Steam Deck and Linux

@@ -208,6 +208,8 @@ Known issues
   - The game restarts itself between the menus and each level (the Xbox rebooted there too), so the NVIDIA app
     shows its "Press Alt+Z" overlay notice each time, at the Pandora hub for example. Turn the notice off in the
     NVIDIA app's settings (notifications for the in-game overlay).
+  - For the same reason, streaming the game window (Discord's "Applications" tab) can stop at a loading screen.
+    Share your whole screen instead (the "Screens" tab).
 
 Reporting a problem
   Open an issue on the project's GitHub page and attach the newest file from logs\ (and from CrashDumps\ if it
