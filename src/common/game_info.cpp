@@ -98,6 +98,7 @@ const app::GameInfo app::kGame = {
                 {"impulse_triggers", &feedback::g_triggers, nullptr},  // trigger motors follow the game's rumble
                 {"crash_rumble", &feedback::g_crash, nullptr},         // collisions held and faded
                 {"fov", nullptr, &widescreen::g_fov},
+                {"draw_distance", nullptr, &widescreen::g_draw_distance},  // far clip, percent of the original
                 {"input_device", nullptr, &kbm::g_device},        // 0 auto, 1 controller, 2 keyboard and mouse
                 {"mouse_mode", nullptr, &kbm::g_mouse_mode},      // 0 off, 1 left stick, 2 right stick
                 {"mouse_sensitivity", nullptr, &kbm::g_mouse},    // percent

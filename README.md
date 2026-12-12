@@ -68,6 +68,7 @@ texture filtering, texture packs, video upscaling, vsync, frame rate, FPS counte
 |---|---|
 | `game_fps` | 30 (the original) to 240; 60 by default. The renderer's `fps_cap` is raised to match. |
 | `camera_sway` | the camera's turbulence sway in percent, 0 (off) to 100 (the original, default) |
+| `draw_distance` | how far ahead the level is drawn, in percent of the original far clip: 100 (default) to 400. Higher shows distant things sooner and costs speed on big levels. |
 | `fov` | field of view in percent of the original, 80 to 130 (100 by default). On a widescreen output the 3D view fills the monitor's shape, 16:9 up to 32:9. |
 | `fit_hud` | on a widescreen output the HUD and menus keep their 4:3 shape and layout, centered (on by default); off stretches them to the width |
 | `show_fps` | FPS counter in the corner; **F2** toggles it in game |
@@ -142,6 +143,7 @@ sources. Tools in `tools/`: `extract_xiso.py` (disc images), `xbe_info.py` (exec
   its open pull requests by maxscipio (XDK 5659 signatures, read from this game), paulohenriquesn and
   yacineolivier-maker.
 - crazyriddler's frame rate patches for this game in xbased, which the frame rate unlock follows.
+- Shagg's SkyRoad (MIT, https://gitlab.com/shagg88/skyroad): the ideas and function addresses behind the draw distance setting and the widescreen view-box fix (the game culls with its own 4:3 box); the code here is written fresh against this port.
 - xemu issue [#2902](https://github.com/xemu-project/xemu/issues/2902) and abaire's fix, which diagnosed the menu
   text; the earlier recomps of this game by saironbusatto and sp00nznet, whose notes were checked against this one.
 - [darkuni's recomp menus](https://github.com/darkuni/outrun-arcade-recomp) (MIT), by way of the Blitz recomps,

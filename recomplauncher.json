@@ -209,6 +209,18 @@
       "defaults": { "fov": "100" }
     },
     {
+      "id": "draw_distance", "label": "Draw distance", "group": "Graphics",
+      "help": "How far ahead the level is drawn. Higher shows distant things sooner and costs speed on big levels.",
+      "choices": [
+        { "label": "100% (original)", "set": { "draw_distance": "100" } },
+        { "label": "150%", "set": { "draw_distance": "150" } },
+        { "label": "200%", "set": { "draw_distance": "200" } },
+        { "label": "300%", "set": { "draw_distance": "300" } },
+        { "label": "400%", "set": { "draw_distance": "400" } }
+      ],
+      "defaults": { "draw_distance": "100" }
+    },
+    {
       "id": "fit_hud", "label": "HUD", "group": "Graphics",
       "help": "Fit keeps the HUD and menus in their original shape, centered, on a wide screen. Stretch draws them across the width.",
       "choices": [

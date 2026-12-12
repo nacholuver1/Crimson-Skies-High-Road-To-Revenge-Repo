@@ -91,6 +91,7 @@ Copyright (c) 2014-2024 Omar Cornut; see `licenses/dear-imgui.txt`).
 These informed the work; nothing was copied from them unless listed above.
 
 - **crazyriddler/xbased**: its 60 and 120 fps patches for this game describe the frame gate (period at 0x2C8368,
+- **Shagg88/SkyRoad** (MIT, https://gitlab.com/shagg88/skyroad): `draw_distance` (the level far clip read at 0x47C50, scaled after) and the view-box widening (0x7AEB0) follow its `src/common/draw_distance.cpp` and `view_cull.cpp`. Ideas and addresses only; the code is our own, and the addresses were checked against this build.
   loads at 0x1308D9 / 0x130B23) and the dropped milliseconds at 0x12FBCD. The unlock here is written from that
   description as hooks.
 - **xemu** issue [#2902](https://github.com/xemu-project/xemu/issues/2902) and abaire's fix
