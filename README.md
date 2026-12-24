@@ -74,6 +74,8 @@ fail to compile under Wine, the game says so in a message box.
 For longer battery life on the Deck: Render resolution 75% with Upscaling FSR 1 and Sharpening 50% looks close to
 native at 1280x800 and leaves the GPU more idle.
 
+The cheats work in the Linux and macOS source builds (`--cheat_ammo`, `settings.toml`, or F5 to F10 while you play); the 1.26.0 Linux test release does not have them yet.
+
 ### macOS (experimental)
 
 There is no Mac download yet, but the game builds and runs natively on Apple Silicon (no Rosetta, no Wine), on the same

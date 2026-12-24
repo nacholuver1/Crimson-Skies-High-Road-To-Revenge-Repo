@@ -40,6 +40,14 @@ Picture sharpness
   100 is the default, 67 on a 1280x720 window is about the original 480 lines, above 100 draws bigger and averages
   down. From 20 to 300; the command line wins over the file.
 
+Cheats
+  All off by default. Turn one on in the start command (--cheat_ammo, or --cheat_ammo=0 for off), with a line in
+  data/settings.toml (cheat_ammo = true), or with its key while you play. The command line wins over the file.
+    cheat_health F5 (invincible)        cheat_ammo F6 (secondary ammo)     cheat_boost F7 (boost)
+    cheat_planes F8 (all planes)        cheat_money F9 (money)             cheat_tokens F10 (upgrade tokens)
+  cheat_keys = false turns the F5-F10 keys off. This build shows no note on screen when a key is pressed (it goes to
+  the log). Money, tokens and plane unlocks from a cheat are not written to your save.
+
 Where files go (portable by default)
   Everything is written in a folder named data beside crimsonskies, so the whole game lives in the folder you
   unpacked and moving or deleting that folder moves or removes it all:
