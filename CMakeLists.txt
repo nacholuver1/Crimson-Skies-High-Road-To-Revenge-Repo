@@ -24,7 +24,8 @@ endif()
 
 # Linux (milestone M0, headless): the runtime and the generated code in one executable, the game's hooks that need no
 # Windows, a stand-in GameInfo; the Windows launcher, updater, keyboard and mouse and the rest stay out
-if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
+# macOS builds the same way (tools/build_mac.sh), natively for Apple Silicon, with MoltenVK as the Vulkan driver
+if(CMAKE_SYSTEM_NAME STREQUAL "Linux" OR CMAKE_SYSTEM_NAME STREQUAL "Darwin")
     include(${SDK}/cmake/XbeRecomp-linux.cmake)
     # tools/ci_linux.sh: first only the recompiler, which then makes the folder XBE_GEN_DIR names
     if(XBE_RECOMP_ONLY)
@@ -40,7 +41,7 @@ if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
     target_compile_definitions(CrimsonSkies_host PRIVATE CS_VERSION="${PROJECT_VERSION}")
     # with -DXBE_BUILD_RECOMP=ON: <build>/dist, the folder a player's copy ships (the driver that builds the game's code
     # on first start, xbe_recomp, the recipe); no generated code in it
-    if(XBE_BUILD_RECOMP)
+    if(XBE_BUILD_RECOMP AND NOT APPLE)
         add_xbe_first_start_linux(CrimsonSkies-game ${CMAKE_CURRENT_SOURCE_DIR}/config/game.toml
             ${CMAKE_CURRENT_SOURCE_DIR}/sdk/xdk)
     endif()
