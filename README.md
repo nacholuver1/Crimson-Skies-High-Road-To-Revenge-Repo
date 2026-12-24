@@ -74,6 +74,26 @@ fail to compile under Wine, the game says so in a message box.
 For longer battery life on the Deck: Render resolution 75% with Upscaling FSR 1 and Sharpening 50% looks close to
 native at 1280x800 and leaves the GPU more idle.
 
+### macOS (experimental)
+
+There is no Mac download yet, but the game builds and runs natively on Apple Silicon (no Rosetta, no Wine), on the same
+Vulkan renderer as the Linux build through [MoltenVK](https://github.com/KhronosGroup/MoltenVK). With Xcode's Command
+Line Tools, CMake, Ninja and Python 3 installed:
+
+```sh
+tools/build_mac.sh "path/to/your.iso"     # once; also builds Microsoft's shader compiler from source
+out/build/mac-release/CrimsonSkies
+```
+
+Saves, logs and screenshots go to `data` beside the program. The launcher, its settings, key bindings, rumble and VR are
+Windows only. The keyboard works the menus (arrows, Enter, Backspace, Esc); flying takes a controller.
+
+This port is community supported: the maintainer has no Mac to test it on. Tested on one M4 Pro: the intro videos,
+menus, saves, the restart between menus and levels, and the first mission at about 60 fps, flown with keyboard controls
+that are not in this version yet. Not tested: controllers, the rest of the campaign, multiplayer, other Macs. ARM orders
+memory accesses more loosely than x86 and the translated game code does not guard against that, so rare Mac-only bugs
+are possible.
+
 ## Settings
 
 The launcher keeps related options together: **Display**, **Graphics**, **Sharper pictures and text**, **3D and VR**, **Controls**, **Sound and language** and **Cheats** each open their own page (Esc or B goes back). It sets display mode, resolution, render resolution (up to 300%, supersampling above 100%), FXAA, FSR 1 upscaling and sharpening, a 4:3 original aspect,
