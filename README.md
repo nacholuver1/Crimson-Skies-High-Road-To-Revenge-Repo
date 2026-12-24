@@ -86,13 +86,16 @@ out/build/mac-release/CrimsonSkies
 ```
 
 Saves, logs and screenshots go to `data` beside the program. The launcher, its settings, key bindings, rumble and VR are
-Windows only. The keyboard works the menus (arrows, Enter, Backspace, Esc); flying takes a controller.
+Windows only. You can fly with a controller, or with the keyboard and mouse buttons on the Windows version's default keys:
+**W/S** nose down/up, **A/D** turn, **Q/E** roll, **R/F** speed up/slow down, **left/right mouse** main guns/secondary
+weapon, **Shift** boost, **Space** brake, **V** or middle mouse R3, **1 2 Z X C** A, X, black, white and L3; arrows,
+**Enter**, **Backspace**, **Esc** and **Tab** work the menus and pause. Mouse steering and the one-key aerial maneuvers
+are Windows only.
 
 This port is community supported: the maintainer has no Mac to test it on. Tested on one M4 Pro: the intro videos,
-menus, saves, the restart between menus and levels, and the first mission at about 60 fps, flown with keyboard controls
-that are not in this version yet. Not tested: controllers, the rest of the campaign, multiplayer, other Macs. ARM orders
-memory accesses more loosely than x86 and the translated game code does not guard against that, so rare Mac-only bugs
-are possible.
+menus, saves, the restart between menus and levels, and the first mission at about 60 fps, flown with the keyboard.
+Not tested: controllers, the rest of the campaign, multiplayer, other Macs. ARM orders memory accesses more loosely
+than x86 and the translated game code does not guard against that, so rare Mac-only bugs are possible.
 
 ## Settings
 
