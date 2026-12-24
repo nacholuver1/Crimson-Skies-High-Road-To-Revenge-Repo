@@ -57,10 +57,14 @@ fi
 # the recompiler, the game's code through it, then everything
 cmake -S . -B "$B" -G Ninja -DCMAKE_BUILD_TYPE=Release -DXBE_BUILD_RECOMP=ON -DXBE_RECOMP_ONLY=ON
 cmake --build "$B" --target xbe_recomp
-if [ ! -f generated/game/x86_func_mapping.cpp ] || [ config/game.toml -nt generated/game/x86_func_mapping.cpp ] ||
-   [ "$B/xbe_recomp" -nt generated/game/x86_func_mapping.cpp ]; then
+# made again when anything it is made from changes; by checksum, as a file put in its place can have an older date
+INPUTS=$(find config sdk/xdk assets/default.xbe "$B/xbe_recomp" -type f \( -name '*.toml' -o -name default.xbe -o -name xbe_recomp \) \
+    -exec shasum -a 256 {} + | LC_ALL=C sort)
+STAMP=generated/game/inputs.sha256   # written last, so a run cut short is not taken for finished
+if [ ! -f generated/game/x86_func_mapping.cpp ] || [ "$INPUTS" != "$(cat "$STAMP" 2>/dev/null)" ]; then
+    rm -f "$STAMP"
     "$B/xbe_recomp" config/game.toml assets/default.xbe generated/game --xdk sdk/xdk
-    touch generated/game/x86_func_mapping.cpp
+    printf '%s\n' "$INPUTS" > "$STAMP"
 fi
 cmake -S . -B "$B" -DXBE_RECOMP_ONLY=OFF "-DXBE_GEN_DIR=$ROOT/generated/game" "-DXBE_FILE=$ROOT/assets/default.xbe" \
     "-DXBE_DXC_ROOT=$DEPS/dxc" -DXBE_DXC_NO_BAKE=ON
