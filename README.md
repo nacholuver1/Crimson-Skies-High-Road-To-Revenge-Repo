@@ -36,7 +36,7 @@ menu's **Demos** (Microsoft's demo launcher, `cdx.xbe`) is not translated; picki
    `default.xbe`, wherever it is. (Or put the `.iso` or the extracted files in the `assets` folder.)
    **Xbox Store version (Windows, the Xbox app's "Backward Compatibility" copy):** use the launcher's **Xbox Store
    version** row: it converts that install into `assets\CrimsonSkies.iso` once (4.4 GB, a few minutes, nothing else is
-   touched). See [docs/store-import.md](docs/store-import.md).
+   touched). The US and Australian Store copies are known to work. See [docs/store-import.md](docs/store-import.md).
 3. Pick your settings and press **START GAME**.
 4. The first start translates the game's code for your PC behind a progress window (a few minutes, about 1
    on an 8-core CPU; once). Later starts take a few seconds.
