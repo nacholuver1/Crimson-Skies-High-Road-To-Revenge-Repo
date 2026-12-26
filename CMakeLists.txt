@@ -36,7 +36,8 @@ if(CMAKE_SYSTEM_NAME STREQUAL "Linux" OR CMAKE_SYSTEM_NAME STREQUAL "Darwin")
         src/common/draw_distance.cpp src/common/view_cull.cpp src/common/maneuver.cpp src/linux/game_info_linux.cpp
         src/linux/text_art_linux.cpp src/linux/kbm_linux.cpp)
     # the other xbe the build accepts: the retail one with the media patch of extract-xiso (src/common/game_info.cpp)
-    set(XBE_EXTRA_SHA1 65f5d29d6ea165fdee110790040a569ca2aa6a5f)
+    set(XBE_EXTRA_SHA1 65f5d29d6ea165fdee110790040a569ca2aa6a5f
+        05f06eee9c6d494a94cf8739db9501ad1eba7e0b)  # and the Australian Store copy (issue #24)
     add_xbe_image_linux(CrimsonSkies default.xbe ${LINUX_HOST_SOURCES})
     target_compile_definitions(CrimsonSkies_host PRIVATE CS_VERSION="${PROJECT_VERSION}")
     # with -DXBE_BUILD_RECOMP=ON: <build>/dist, the folder a player's copy ships (the driver that builds the game's code
