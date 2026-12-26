@@ -148,6 +148,9 @@ const app::GameInfo app::kGame = {
     // the untouched USA retail xbe (Microsoft's section digests intact). The port was recompiled from a copy that
     // extract-xiso's default media patch had changed (one jge made a jmp in the disc check, file offset 0x1B86CF,
     // sha1 bc4a99ad...); the code is otherwise the same, at the same addresses, so the same config runs both
-    .releases = {{"default.xbe", "65f5d29d6ea165fdee110790040a569ca2aa6a5f"}},
+    // the second: the Australian Xbox Store copy (issue #24). Same sections, header and remaining bytes as the
+    // untouched USA xbe; only the signature and certificate differ (region 4, version 3)
+    .releases = {{"default.xbe", "65f5d29d6ea165fdee110790040a569ca2aa6a5f"},
+                 {"default.xbe", "05f06eee9c6d494a94cf8739db9501ad1eba7e0b"}},
     .version = CS_VERSION,  // the log's first line
 };

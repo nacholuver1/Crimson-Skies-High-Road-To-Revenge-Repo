@@ -34,6 +34,7 @@ const app::GameInfo app::kGame = {
     .ui = nullptr,
     .pad = nullptr,
     .rumble = nullptr,
-    .releases = {{"default.xbe", "65f5d29d6ea165fdee110790040a569ca2aa6a5f"}},
+    .releases = {{"default.xbe", "65f5d29d6ea165fdee110790040a569ca2aa6a5f"},
+                 {"default.xbe", "05f06eee9c6d494a94cf8739db9501ad1eba7e0b"}},
     .version = CS_VERSION,
 };
