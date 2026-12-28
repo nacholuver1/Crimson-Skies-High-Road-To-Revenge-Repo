@@ -10,6 +10,8 @@
 // A save keeps the name of the selected plane. When that plane is not available, the game flies a Devastator, but its missions
 // still ask for the plane by the old name and Gauntlet would not go on. So the name is read as the Devastator until the
 // plane is available again. The save itself keeps the name, and what the player owns and upgraded.
+//
+// The upgraded Mini-Gyro is kept in a form that older versions read as the normal one (campaign_save.h).
 #include "campaign_hooks.h"
 
 #include <atomic>
@@ -17,6 +19,7 @@
 #include <mutex>
 #include <numbers>
 
+#include "campaign_save.h"
 #include "cheats.h"
 #include "core/log.h"
 #include "cpu/x86_context.h"
@@ -34,6 +37,7 @@ constexpr uint32_t kPlaneBytes = 32;  // one plane in the game's list
 uint32_t g_stands = 0;  // 0: as on the disc
 uint32_t g_planes = 0;  // one bit each
 std::atomic<bool> g_better{false};  // the player's Devastator is upgraded
+bool g_mini_gyro = false;           // the upgraded Mini-Gyro is there
 
 const campaign_hooks::Place kPlaces[] = {
     {0x1048B9, 0x36D189, {0x83, 0xFD, 0x0A}},                                // cmp ebp, 10
@@ -67,6 +71,19 @@ const char* const kEntries[][2] = {{"AI_Fury_Cajun", "AI_Fury_Navajo"},
                                    {"PF_Firebrand", "PF_Firebrand_Upgrade"},
                                    {"PF_Hellhound", "PF_Hellhound_Upgrade"},
                                    {"PF_Vampire", "PF_Vampire_Upgrade"}};
+
+// one of campaign_save's texts in the game's memory; 0 when there is no room
+uint32_t SaveText(uint8_t* base, campaign_save::Text text) {
+    constexpr uint32_t kRoom = 32;
+    static std::once_flag once;
+    static uint32_t texts = 0;
+    std::call_once(once, [&] {
+        texts = mem::AllocSystem(kRoom * campaign_save::kTexts_);
+        for (uint32_t i = 0; texts && i < campaign_save::kTexts_; i++)
+            std::memcpy(base + texts + i * kRoom, campaign_save::kTexts[i], std::strlen(campaign_save::kTexts[i]) + 1);
+    });
+    return texts ? texts + uint32_t(text) * kRoom : 0;
+}
 
 }  // namespace
 
@@ -106,8 +123,9 @@ bool Fits(const std::vector<uint8_t>& xbe) {
     return true;
 }
 
-void Set(uint32_t planes) {
+void Set(uint32_t planes, bool mini_gyro) {
     g_planes = planes;
+    g_mini_gyro = mini_gyro;
     g_stands = planes ? kOwnStands + uint32_t(__builtin_popcount(planes)) : 0;
 }
 
@@ -124,6 +142,13 @@ bool GetVar(X86Context& ctx, uint8_t* base) {
     std::memcpy(&caller, base + ctx.esp, 4);
     std::memcpy(&name, base + ctx.esp + 4, 4);
     if (!name || !ctx.eax || cheats::Manager(caller)) return false;
+    if (g_mini_gyro) {
+        const campaign_save::Text text = campaign_save::Answer(base, base + name, base + ctx.eax);
+        if (const uint32_t answer = text == campaign_save::kNone ? 0 : SaveText(base, text)) {
+            ctx.eax = answer;
+            return true;
+        }
+    }
     if (!Is(base + name, "g_Player0Plane") && !Is(base + name, "g_LC_GauntletPlane")) return false;
     for (size_t i = 0; i < std::size(kEntries); i++) {
         if (g_planes >> i & 1) continue;
@@ -148,10 +173,15 @@ bool GetVar(X86Context& ctx, uint8_t* base) {
 }
 
 void SetVar(X86Context& ctx, uint8_t* base) {
-    uint32_t name, value;
+    uint32_t caller, name, value;
+    std::memcpy(&caller, base + ctx.esp, 4);
     std::memcpy(&name, base + ctx.esp + 4, 4);
     std::memcpy(&value, base + ctx.esp + 8, 4);
     if (name && value && Is(base + name, "g_PF_Devastator")) g_better = base[value] == '2';
+    if (!name || !value) return;
+    const campaign_save::Text text = campaign_save::Keep(base, base + name, base + value, caller);
+    if (text == campaign_save::kNone) return;
+    if (const uint32_t kept = SaveText(base, text)) std::memcpy(base + ctx.esp + 8, &kept, 4);
 }
 
 }  // namespace campaign_hooks

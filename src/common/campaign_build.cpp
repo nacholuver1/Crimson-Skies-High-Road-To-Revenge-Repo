@@ -6,8 +6,10 @@
 #include <cstdio>
 #include <numbers>
 #include <optional>
+#include <set>
 
 #include "campaign_files.h"
+#include "campaign_minigyro.h"
 #include "campaign_pictures.h"
 
 namespace campaign {
@@ -50,6 +52,18 @@ std::string Format(const char* format, double a, double b = 0) {
     char s[80];
     std::snprintf(s, sizeof s, format, a, b);
     return s;
+}
+
+// The upgrade screen looks up a plane's name, after its first _, with Pic, UpgradePic, Stats and UpgradeStats added.
+// pictures: the normal and the upgraded one's
+void AddToUpgradeScreen(Table& db, const std::string& shown, const std::string (&pictures)[2]) {
+    for (int i = 0; i < 2; i++) {
+        const std::string up = i ? "Upgrade" : "", pic = shown + up + "Pic", stats = shown + up + "Stats";
+        const Values like = db.All("DesertFox" + up + "Stats");
+        db.Change(*db.NewGroup(db.RootNamed("DisplayElements"), pic), {{"Type", "texture"}, {"filename", pictures[i]}});
+        db.Change(*db.NewGroup(db.RootNamed("DisplayElements"), stats), like);
+        db.Set("UpgradePlaneChooser", {{pic, pic}, {stats, stats}});
+    }
 }
 
 // ---- one plane; i: 0 the plain one, 1 the upgraded one
@@ -189,28 +203,9 @@ public:
     // owned from the start of a new game; a save only replaces the values it has
     void Game(Table& db) const { db.Set("GlobalVars", {{unlock(), 1}}); }
 
-    // the game looks up the plane's name, after its first _, with Pic, UpgradePic, Stats and UpgradeStats added
     void UpgradeScreen(Table& db) const {
-        std::string shown = fury() ? "Fury_Cajun" : name;
-        auto text = [&](const char* up) {
-            Values v;
-            for (const Prop& p : db.Need(std::string("DesertFox") + up + "Stats")->props) v.emplace_back(db.Name(p.name), Stored{p.type, p.value});
-            return v;
-        };
-        auto add = [&](const std::string& element, const Values& values) {
-            db.Change(*db.NewGroup(db.RootNamed("DisplayElements"), shown + element), values);
-        };
-        auto choose = [&](const std::string& element) { db.Set("UpgradePlaneChooser", {{shown + element, shown + element}}); };
-        for (int i = 0; i < 2; i++) {
-            std::string up = i ? "Upgrade" : "";
-            Values stats = text(up.c_str());
-            // the pictures of the Fury are in the hangar's file, under the names they have there
-            add(up + "Pic", {{"Type", "texture"}, {"filename", fury() ? Lower(picture[i]) : picture[i]}});
-            if (fury()) choose(up + "Pic");
-            add(up + "Stats", stats);
-            if (!fury()) choose(up + "Pic");
-            choose(up + "Stats");
-        }
+        // the pictures of the Fury are in the hangar's file, under the names they have there
+        AddToUpgradeScreen(db, fury() ? "Fury_Cajun" : name, {fury() ? Lower(picture[0]) : picture[0], fury() ? Lower(picture[1]) : picture[1]});
     }
 
     // the wreck: the same effect with this plane's own debris
@@ -366,6 +361,46 @@ void AddToMission(Table& db, const std::string& file, const std::vector<std::str
     throw std::runtime_error("the sea cave has no list of planes");
 }
 
+// The missions that ask for the Mini-Gyro take the upgraded one as well: a rule for who flies it is there a second time, as
+// it is for the game's own upgraded planes, and one for who does not fly it asks for both. Its films and the landing in
+// Gauntlet are the normal one's.
+
+const char* const kMiniGyroMissions[] = {"lc_gauntlet.sdb",  "lc_gauntlet2.sdb",  "ch_rescue_betty.sdb",
+                                         "ax_scouting.sdb", "ax_scouting2.sdb", "ax_act_delivery.sdb"};
+
+void AddMiniGyroToMission(Table& db) {
+    const std::string normal = MiniGyro::kNormal, upgraded = MiniGyro::kUpgraded;
+    bool found = false;
+    const std::vector<Rule> rules = Rules(db);
+    for (auto rule = rules.rbegin(); rule != rules.rend(); ++rule) {  // from the end: what is added moves the rest
+        std::vector<GroupRef> copy;
+        size_t flies = 0, other = 0;  // the place of the condition that the player flies it, or another plane
+        for (size_t k : *rule) {
+            auto made = std::make_shared<Group>(*db.groups[k]);
+            const std::string type = db.Text(*made, "Type"), command = db.Text(*made, "Cmd");
+            const bool asks = Lower(db.Text(*made, "UnitType")) == Lower(normal);
+            if (asks && type == kFlies) {
+                flies = k;
+                db.Change(*made, {{"UnitType", upgraded}, {"Desc", "Player0 is using unit type " + upgraded + ",  And"}});
+            } else if (asks && type == "PlayerNotUsingUnitType") {
+                other = k;
+            } else if (type == "EngineCommand" && Ends(command, " " + normal)) {
+                db.Change(*made, {{"Cmd", command + "_Upgrade"}, {"Desc", "Execute engine command " + command + "_Upgrade."}});
+            }
+            copy.push_back(made);
+        }
+        if (flies)
+            for (size_t n = 0; n < copy.size(); n++) db.Insert(rule->back() + 1 + n, copy[n]);
+        if (other) {
+            auto made = std::make_shared<Group>(*db.groups[other]);
+            db.Change(*made, {{"UnitType", upgraded}, {"Desc", "Player0 is not using unit type " + upgraded + ",  And"}});
+            db.Insert(other + 1, made);
+        }
+        found = found || flies || other;
+    }
+    if (!found) throw std::runtime_error("a mission no longer asks for the Mini-Gyro");
+}
+
 // ---- the hangar's stands: more arms on the carousel, evenly spaced, with the front one where it was. The number of stands is
 // also in the game's code (campaign_hooks.cpp), and the two must match
 
@@ -429,7 +464,6 @@ Outputs Build(const Inputs& in, const Progress& progress) {
     planes.reserve(kPlanes);
     for (int i = 0; i < kPlanes; i++)
         if (!in.packs[i].empty()) planes.emplace_back(i, in.packs[i], names);
-    if (planes.empty()) throw std::runtime_error("none of the four downloadable planes is there");
 
     std::map<std::string, Place> hangar = LevelTextures(in.bridge);
     auto texture = [&](const std::string& name) {
@@ -449,6 +483,8 @@ Outputs Build(const Inputs& in, const Progress& progress) {
     const Bytes blades = Need(donor, "prop_devastator.tga").data;
     const Bytes like = Need(LoadPlane(airplanes.Read(kRes + "PF_DesertFox.bin")), "desertfox_pf~n.tga").data;  // a surface map
 
+    const Bytes page_like = texture("ui_pandora_stats_desertfox.tga"), sign_like = texture("ui_pandora_planestats_pf_desertfox.tga");
+
     Outputs out;
     out.bridge = in.bridge;
     std::map<std::string, Bytes> changed_planes;
@@ -458,8 +494,8 @@ Outputs Build(const Inputs& in, const Progress& progress) {
         for (int i = 0; i < 2; i++) {
             step(.09 / double(planes.size()) * 4, "Drawing the planes");
             Picture page = UpgradePage(stock, plane.name, plane.own.bars, i, plane.Drawn(i));
-            pages.emplace_back(plane.picture[i], Encode(page, texture(plane.fury() ? plane.picture[i] : "ui_pandora_stats_desertfox.tga")));
-            signs.emplace_back(plane.sign[i], Encode(Sign(stock, plane.name, plane.own.bars, i), texture("ui_pandora_planestats_pf_desertfox.tga")));
+            pages.emplace_back(plane.picture[i], Encode(page, plane.fury() ? texture(plane.picture[i]) : page_like));
+            signs.emplace_back(plane.sign[i], Encode(Sign(stock, plane.name, plane.own.bars, i), sign_like));
         }
         if (plane.fury()) {  // nothing moves in the hangar's file: a longer one crashed the hangar
             for (auto& [name, data] : pages) {
@@ -478,6 +514,11 @@ Outputs Build(const Inputs& in, const Progress& progress) {
             else new_planes.emplace_back(kRes + plane.entry[i] + ".bin", std::move(file));
         }
     }
+    step(.12, "Drawing the planes");
+    const MiniGyro mini_gyro(airplanes);
+    const MiniGyro::Named drawings = mini_gyro.Drawings(stock, page_like, sign_like);
+    changed_planes[Lower(kRes + MiniGyro::kNormal + ".bin")] = mini_gyro.File(false, drawings);
+    new_planes.emplace_back(kRes + MiniGyro::kUpgraded + ".bin", mini_gyro.File(true, drawings));
     const bool enemies_move = !planes.empty() && planes.front().fury();
     if (enemies_move)
         for (int i = 0; i < 2; i++) new_planes.emplace_back(kRes + kEnemyFury[i] + ".bin", airplanes.Read(kRes + Entry(0, i != 0) + ".bin"));
@@ -493,28 +534,48 @@ Outputs Build(const Inputs& in, const Progress& progress) {
         if (Ends(file, ".db")) db.Check();  // in a mission the order of the groups is their meaning
         return db.Save();
     };
-    auto each = [&](const std::string& file, void (Plane::*how)(Table&) const) {
+    auto each = [&](const std::string& file, void (Plane::*how)(Table&) const, const std::function<void(Table&)>& upgrade,
+                    const std::function<void(Table&)>& first = {}) {
         changed[kRes + file] = change(file, [&](Table& db) {
+            if (first) first(db);
             for (const Plane& plane : planes) (plane.*how)(db);
+            upgrade(db);
         });
     };
-    changed[kRes + "airplane.db"] = change("airplane.db", [&](Table& db) {
+    each("airplane.db", &Plane::Airplane, MiniGyro::Airplane, [&](Table& db) {
         if (enemies_move) KeepEnemies(db);
-        for (const Plane& plane : planes) plane.Airplane(db);
     });
     for (int i = 0; enemies_move && i < 2; i++) {
         const std::string file = i ? "airplaneai_fury_navajo.db" : "airplaneai_fury_cajun.db";
         changed[kRes + file] = change(file, [&](Table& db) { db.Set("AirplaneSpawner", {{"Type", std::string(kEnemyFury[i])}}); });
     }
-    each("guns.db", &Plane::Guns);
-    each("projectiles.db", &Plane::Projectiles);
-    each("game.db", &Plane::Game);
-    each("pandoraplaneupgrade_screen.db", &Plane::UpgradeScreen);
+    each("guns.db", &Plane::Guns, MiniGyro::Guns);
+    each("projectiles.db", &Plane::Projectiles, MiniGyro::Projectiles);
+    each("pandoraplaneupgrade_screen.db", &Plane::UpgradeScreen,
+         [&](Table& db) { AddToUpgradeScreen(db, "MiniGyro", {drawings[0].first, drawings[1].first}); });
     std::vector<std::string> entries;
+    for (const Plane& plane : planes) entries.insert(entries.end(), std::begin(plane.entry), std::end(plane.entry));
+    const std::set<std::string> with_planes(std::begin(kMissions), planes.empty() ? std::begin(kMissions) : std::end(kMissions));
+    const std::set<std::string> with_gyro(std::begin(kMiniGyroMissions), std::end(kMiniGyroMissions));
+    std::set<std::string> missions = with_gyro;
+    missions.insert(with_planes.begin(), with_planes.end());
+    for (const std::string& file : missions)
+        changed[kRes + file] = change(file, [&](Table& db) {
+            if (with_planes.count(file)) AddToMission(db, file, entries);
+            if (with_gyro.count(file)) AddMiniGyroToMission(db);
+        });
+    if (planes.empty()) {  // no downloads: no more than the Mini-Gyro's upgrade
+        out.data = data.With(std::move(changed), added);
+        step(0, "Done");
+        return out;
+    }
+
+    changed[kRes + "game.db"] = change("game.db", [&](Table& db) {
+        for (const Plane& plane : planes) plane.Game(db);
+    });
     for (const Plane& plane : planes) {
         std::vector<std::pair<std::string, Bytes>> effects;
         for (int i = 0; i < 2; i++) {
-            entries.push_back(plane.entry[i]);
             std::string from = Lower(plane.fury() ? "DesertFox" : plane.own.price);
             added.emplace_back(kRes + plane.model[i].substr(0, plane.model[i].size() - 2) + ".db",
                                change("airplanepf_" + from + Up(i) + ".db", [&](Table& db) {
@@ -524,7 +585,6 @@ Outputs Build(const Inputs& in, const Progress& progress) {
         }
         added.insert(added.end(), effects.begin(), effects.end());
     }
-    for (const char* file : kMissions) changed[kRes + file] = change(file, [&](Table& db) { AddToMission(db, file, entries); });
     changed[kRes + "pandoraplaneselect_screen.db"] = change("pandoraplaneselect_screen.db", [&](Table& db) {
         Values lines;
         for (size_t i = 0; i < planes.size(); i++) lines.emplace_back(kMenu[i], planes[i].line());

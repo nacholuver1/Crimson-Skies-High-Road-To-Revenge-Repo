@@ -232,7 +232,7 @@ public class SetupActivity extends Activity {
         importText.setTextSize(15);
         box.addView(importText);
         Switch s = new Switch(this);
-        s.setText("Campaign planes (fly the downloaded planes in the story)");
+        s.setText("Campaign planes (a Mini-Gyro upgrade, and the downloaded planes in the story)");
         s.setTextSize(16);
         s.setPadding(24, 20, 48, 20);
         tint(s);

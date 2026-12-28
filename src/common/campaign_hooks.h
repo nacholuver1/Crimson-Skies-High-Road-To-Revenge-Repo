@@ -22,12 +22,13 @@ bool Is(const uint8_t* s, const char* text);
 
 // is every place that is changed as in the known versions of the program, on its own or with the title update merged in
 bool Fits(const std::vector<uint8_t>& xbe);
-// planes: one bit for each plane (campaign_build.h) that is there; each has a stand of its own
-void Set(uint32_t planes);
+// planes: one bit for each plane (campaign_build.h) that is there; each has a stand of its own. mini_gyro: the Mini-Gyro's
+// upgrade is there, on the stand it has already
+void Set(uint32_t planes, bool mini_gyro);
 void Loaded();  // GameInfo::loaded: the program is in memory and has not started
 
-// at getVar's return, before the cheats: true when it answered for the player's selected plane
+// at getVar's return, before the cheats: true when it answered, for the player's selected plane or the Mini-Gyro's upgrade
 bool GetVar(X86Context& ctx, uint8_t* base);
-void SetVar(X86Context& ctx, uint8_t* base);  // at setVar's entry
+void SetVar(X86Context& ctx, uint8_t* base);  // at setVar's entry; may change the value that is kept
 
 }  // namespace campaign_hooks

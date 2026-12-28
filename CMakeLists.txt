@@ -34,7 +34,8 @@ if(CMAKE_SYSTEM_NAME STREQUAL "Linux" OR CMAKE_SYSTEM_NAME STREQUAL "Darwin" OR 
     set(LINUX_HOST_SOURCES
         src/common/widescreen.cpp src/common/frame_rate.cpp src/common/cheats.cpp src/common/head_look.cpp
         src/common/draw_distance.cpp src/common/view_cull.cpp src/common/maneuver.cpp src/common/campaign_hooks.cpp
-        src/common/campaign_scenes.cpp src/common/campaign_build.cpp src/common/campaign_files.cpp
+        src/common/campaign_save.cpp src/common/campaign_scenes.cpp src/common/campaign_build.cpp src/common/campaign_files.cpp
+        src/common/campaign_minigyro.cpp
         src/common/campaign_paint.cpp src/common/campaign_pictures.cpp src/common/campaign_tables.cpp
         src/common/campaign_planes.cpp src/common/dlc.cpp third_party/miniz/miniz.c
         src/linux/game_info_linux.cpp src/linux/data_root_linux.cpp

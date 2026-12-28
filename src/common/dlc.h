@@ -32,6 +32,7 @@ Installed Check();
 struct Result {
     bool ok = false;
     std::string message;  // for the player
+    bool found = true;    // false: no trace of the DLC there. From ImportGiven only when no file or folder was given either
 };
 Result Import(const std::filesystem::path& source);
 Result ImportGiven();  // the file on the command line, else what is in dlc\

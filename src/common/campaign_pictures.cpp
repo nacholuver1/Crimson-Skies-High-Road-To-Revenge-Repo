@@ -109,7 +109,7 @@ constexpr Glyph kGlyphs[] = {
     {'I', "minigyro", 87.5, 94.5},     {'L', "biplane", 137.2, 147},  {'M', "minigyro", 54, 68.3},
     {'N', "cajunseaplane", 128.6, 141}, {'O', "gangster", 117.4, 128.4}, {'P', "piranha", 63.5, 75},
     {'R', "brigand", 77.3, 89.2},      {'U', "gangster", 78.8, 90.3}, {'V', "devastator", 72.6, 81.8},
-    {'Y', "bandito", 92.8, 103.2}};
+    {'Y', "bandito", 92.8, 103.2},     {kMiniGyroWord[0], "minigyro", 54, 149}};
 
 const Picture& Stock(const Pictures& stock, const std::string& name) {
     auto it = stock.find(name);
@@ -154,14 +154,27 @@ Grey Lettering(const Pictures& stock, const std::string& name) {
 // rows of the bars for armour, speed and weapon: on a sign, on an upgrade picture
 constexpr int kSignBars[3][2] = {{28, 47}, {47, 66}, {66, 86}}, kPageBars[3][2] = {{158, 187}, {187, 217}, {217, 248}};
 
+struct Blocks {  // of a bar: the first one, from one to the next, their width, and a column that is always empty
+    int first, step, width, clear;
+};
+constexpr Blocks kSignBlocks{35, 16, 12, 196}, kPageBlocks{38, 15, 12, 178};
+
+// one row of bars, on clear ground where the others were
+void PasteBar(Picture& to, const Picture& from, const int (&rows)[2], int blocks, const Blocks& at) {
+    Picture bar = Crop(from, 0, rows[0], 256, rows[1]);
+    if (blocks)
+        for (int y = 0; y < bar.h; y++)
+            for (int x = at.first + at.step * (blocks - 1) + at.width + 1; x < at.clear; x++) std::memcpy(bar.At(x, y), bar.At(at.clear, y), 4);
+    Paste(to, bar, 0, rows[0]);
+}
+
 std::string BarsOf(const Bars& bars, int i, bool upgraded) { return Lower(bars.plane[i]) + (upgraded ? "_upgrade" : ""); }
 
 }  // namespace
 
 Picture Sign(const Pictures& stock, const std::string& name, const Bars& bars, bool upgraded) {
     Picture board = StockSign(stock, std::string("bandito") + (upgraded ? "_upgrade" : "")), out = board;
-    for (int i = 0; i < 3; i++)
-        Paste(out, Crop(StockSign(stock, BarsOf(bars, i, upgraded)), 0, kSignBars[i][0], 256, kSignBars[i][1]), 0, kSignBars[i][0]);
+    for (int i = 0; i < 3; i++) PasteBar(out, StockSign(stock, BarsOf(bars, i, upgraded)), kSignBars[i], bars.blocks[i], kSignBlocks);
     // plain wood over the old name
     Picture clean = Crop(board, 54, kTop, 73, kFoot), turned = Mirror(clean);
     for (int k = 0; k < 4; k++) Paste(out, k % 2 ? clean : turned, 73 + 19 * k, kTop);
@@ -175,8 +188,7 @@ Picture Sign(const Pictures& stock, const std::string& name, const Bars& bars, b
 
 Picture UpgradePage(const Pictures& stock, const std::string& name, const Bars& bars, bool upgraded, const Picture& plane) {
     Picture out = Stock(stock, std::string("ui_pandora_stats_desertfox") + (upgraded ? "_upgrade" : ""));
-    for (int i = 0; i < 3; i++)
-        Paste(out, Crop(Stock(stock, "ui_pandora_stats_" + BarsOf(bars, i, upgraded)), 0, kPageBars[i][0], 256, kPageBars[i][1]), 0, kPageBars[i][0]);
+    for (int i = 0; i < 3; i++) PasteBar(out, Stock(stock, "ui_pandora_stats_" + BarsOf(bars, i, upgraded)), kPageBars[i], bars.blocks[i], kPageBlocks);
     Paste(out, Picture(256, 156), 0, 0);
     Grey word = Lettering(stock, name);
     word = Enlarge(word, int(std::lround(word.w * 1.07)), int(std::lround(word.h * 1.07)));
@@ -218,7 +230,7 @@ Picture DrawPlane(const Bytes& model, const std::map<std::string, Picture>& skin
         const Node* node = nullptr;
         for (const Node& n : nodes)
             if (n.start < m.at) node = &n;
-        if (!node || m.triangles.size() < 3 || node->name.rfind("prop", 0) == 0) continue;  // two triangles only mark a place
+        if (!node || m.triangles.size() < 3 || node->name.rfind(view.rotor ? "prop_fast" : "prop", 0) == 0) continue;  // two triangles only mark a place
         auto found = skins.find(Lower(m.textures[0]));
         if (found == skins.end()) throw std::runtime_error("a pack lacks the picture " + m.textures[0]);
         const Picture& skin = found->second;

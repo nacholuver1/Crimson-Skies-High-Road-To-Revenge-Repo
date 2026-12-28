@@ -113,6 +113,12 @@ Stored Table::Copy(std::string_view group, std::string_view key) {
     return {p->type, p->value};
 }
 
+Values Table::All(std::string_view group) const {
+    Values out;
+    for (const Prop& p : Need(group)->props) out.emplace_back(Name(p.name), Stored{p.type, p.value});
+    return out;
+}
+
 Value Table::Plus(std::string_view group, std::string_view key, int more) const {
     const Prop* p = Has(*Need(group), key);
     if (p && p->type == Type::Int) return int(p->value) + more;

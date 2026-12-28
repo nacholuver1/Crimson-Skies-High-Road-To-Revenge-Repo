@@ -1,14 +1,16 @@
 #pragma once
-// A mod, not part of the DLC: the Fury, Firebrand, Hellhound and Vampire of the imported DLC (dlc.h) in the campaign, each
-// with an upgrade and its own stand in the hangar. docs/campaign-planes.md says what is official and what is the mod's.
+// A mod, not part of the DLC: an upgrade for the Mini-Gyro and, with the DLC imported (dlc.h), its Fury, Firebrand,
+// Hellhound and Vampire in the campaign, each with an upgrade and its own stand in the hangar. docs/campaign-planes.md says
+// what is official and what is the mod's.
 //  - With campaign_planes = true the game reads three of its data files, made again with the planes in them, from
 //    mods\campaign-planes in place of the disc's. They are made at the start of the game when they are missing or when the
 //    imported packs changed: a second or two, 112 MB. The disc and default.xbe are never written.
 //  - With campaign_planes = false, the default, the game is as on the disc. A save keeps the planes and upgrades for when
 //    the option is on again; if one of them was selected, the Devastator is flown until then (campaign_hooks.h).
-//  - Without the packs, or with another edition of the game, the option does nothing and says so.
+//  - Without the packs only the Mini-Gyro's upgrade is there. With another edition of the game the option does nothing and
+//    says so.
 //  - CrimsonSkies.exe --prepare --campaign-planes: no window; makes the files and switches the option on. The packs come
-//    from an earlier import, else from --dlc-files=<path>. "progress <0-1> <text>" lines, exit 0 when it is done.
+//    from an earlier import, else from --dlc-files=<path>, and may be left out. "progress <0-1> <text>" lines, exit 0 when it is done.
 //  - --campaign-planes / --no-campaign-planes: on or off for this run.
 // Windows only.
 #include <cstdint>

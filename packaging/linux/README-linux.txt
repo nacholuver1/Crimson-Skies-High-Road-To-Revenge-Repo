@@ -48,10 +48,10 @@ Cheats
   cheat_keys = false turns the F5-F10 keys off. This build shows no note on screen when a key is pressed (it goes to
   the log). Money, tokens and plane unlocks from a cheat are not written to your save.
 
-Downloadable planes (off by default)
-  The Campaign planes mod by NathanD19 lets you fly the Firebrand, Fury, Hellhound and Vampire in the story. You need
-  your own copy of the downloadable content; none is included.
-  1. Put a .zip of it (the folders of the packs) in data/dlc (make the folder if it is not there).
+Campaign planes mod (off by default)
+  This mod by NathanD19 adds an upgrade for the Mini-Gyro. With your own copy of the downloadable content you can fly the
+  Firebrand, Fury, Hellhound and Vampire in the story too; none of it is included.
+  1. For the four planes: put a .zip of it (the folders of the packs) in data/dlc (make the folder if it is not there).
   2. Add --campaign_planes to the start command, or put campaign_planes = true in data/settings.toml.
   It is imported at the next start; the log says what was taken. The extra maps and Chicken Pox and Gun Heist are for
   more than one player and cannot be played here yet. The planes wear the download's own paint.

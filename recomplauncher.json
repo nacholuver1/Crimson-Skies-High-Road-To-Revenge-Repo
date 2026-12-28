@@ -65,8 +65,8 @@
       },
       {
         "id": "campaign_planes",
-        "label": "Mod: downloadable planes in the campaign",
-        "note": "A mod, not part of the original downloadable content: puts the Fury, Firebrand, Hellhound and Vampire in the campaign's hangar from the start. The base planes keep their official stats; the upgrades, their stats and prices, and the mission rules are the mod's own. Needs your own copy of the downloadable content: pick its .zip above. Windows only.",
+        "label": "Mod: more planes in the campaign",
+        "note": "A mod, not part of the original game or its downloadable content: an upgrade for the Mini-Gyro. With your own copy of the downloadable content (pick its .zip above), also the Fury, Firebrand, Hellhound and Vampire in the campaign's hangar from the start. Those keep their official stats; the upgrades, their stats and prices, and the mission rules are the mod's own. Windows only.",
         "args": ["--campaign-planes"],
         "default": false
       }
@@ -552,7 +552,7 @@
     },
     {
       "id": "campaign_planes", "label": "Planes in the campaign (mod)", "group": "Downloadable content",
-      "help": "A mod, not part of the original downloadable content. Only after importing your own copy of the planes. They stand in the campaign's hangar from the start with their official stats; the upgrades, their stats and prices, and the mission rules are the mod's own. A change starts a mission saved in the middle again. While off, a save keeps them, and the Devastator is flown in place of one that was selected.",
+      "help": "A mod, not part of the original game or its downloadable content: an upgrade for the Mini-Gyro. After importing your own copy of the downloadable planes, those stand in the campaign's hangar too, from the start and with their official stats; the upgrades, their stats and prices, and the mission rules are the mod's own. A change starts a mission saved in the middle again. While off, a save keeps them, and the Devastator (for an upgraded Mini-Gyro, the normal one) is flown in place of one that was selected.",
       "choices": [
         { "label": "Off", "set": { "campaign_planes": "false" } },
         { "label": "On", "set": { "campaign_planes": "true" } }

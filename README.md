@@ -49,8 +49,9 @@ see [Android](#android-experimental) and [Steam Deck and Linux](#steam-deck-and-
    touched). The US and Australian Store copies are known to work. See [docs/store-import.md](docs/store-import.md).
    **Downloadable content (Windows, optional):** if you have your own copy of the planes, maps and modes once offered on
    Xbox Live, the launcher's **Downloadable content** page imports them. See [docs/dlc-import.md](docs/dlc-import.md).
-   Its **Planes in the campaign (mod)** row is a mod, not part of the original content: the four planes in the
-   campaign's hangar, with upgrades, upgraded stats and prices of its own. See [docs/campaign-planes.md](docs/campaign-planes.md).
+   Its **Planes in the campaign (mod)** row is a mod, not part of the original content: an upgrade for the Mini-Gyro,
+   and with your copy of the downloads the four planes in the campaign's hangar. Upgraded stats and prices are its own.
+   See [docs/campaign-planes.md](docs/campaign-planes.md).
 3. Pick your settings and press **START GAME**.
    **Bringing a save (experimental):** the launcher's **Import a save** row copies a save from the Xbox Store version on
    this PC, or from a save folder you pick (xemu, or copied off an Xbox), and signs the copy so this port accepts it.
@@ -105,8 +106,8 @@ game data: on first start the phone builds the game from your own disc image.
 2. Copy the `.iso` to the phone's Download folder, open the APK and allow the install.
 3. Tap **Choose disc image**, keep the screen on until **Play** appears (about 3 minutes on the tested phone).
 
-With your own copy of the downloadable content as a `.zip`, **Import downloaded content** and the **Campaign planes**
-switch on the start screen let you fly the four downloadable planes in the story. The extra maps and modes cannot be
+The **Campaign planes** switch on the start screen adds an upgrade for the Mini-Gyro. With your own copy of the downloadable
+content as a `.zip`, **Import downloaded content** and the same switch let you fly the four downloadable planes in the story. The extra maps and modes cannot be
 played there.
 
 Bluetooth and USB controllers work, and touch controls show when none is connected. Cheats are on the start screen, or
@@ -194,7 +195,7 @@ texture filtering, texture packs, video upscaling, vsync, frame rate, FPS counte
 | `crash_rumble` | crashes held and faded into a strong jolt; false keeps the game's very short one (on by default) |
 | `cheat_health`, `cheat_ammo`, `cheat_boost`, `cheat_planes`, `cheat_money`, `cheat_tokens` | cheats, all off by default: the game's own god cheat at every spawn; your secondary weapon never runs out; your boost never runs out; every plane unlocked (the hangar's planes and the plane select) and still upgradable, an upgrade you buy being kept; 999,999 money and 999 upgrade tokens, with buying and upgrades costing nothing. None of them are written to your save, and saving still works with them on; money and tokens earned while those two are on aren't kept. |
 | `dlc` | the imported downloadable content: the maps in Split Screen and System Link, the planes and modes in System Link (off by default; needs `--import-dlc` or the launcher's **Downloadable content** page first, see [docs/dlc-import.md](docs/dlc-import.md)). A change makes the next start translate the game's code again |
-| `campaign_planes` | a mod: the imported DLC's planes in the campaign, there from the start with their official stats; the upgrades, their stats and prices are the mod's own (off by default; see [docs/campaign-planes.md](docs/campaign-planes.md)). A change starts a mission saved in the middle again; while off, the save keeps the planes and upgrades |
+| `campaign_planes` | a mod: an upgrade for the Mini-Gyro and, once imported, the DLC's planes in the campaign, there from the start with their official stats; the upgrades, their stats and prices are the mod's own (off by default; see [docs/campaign-planes.md](docs/campaign-planes.md)). A change starts a mission saved in the middle again; while off, the save keeps the planes and upgrades |
 | `launcher` | false starts the game directly |
 | `check_updates` | the launcher asks GitHub for the latest release when it opens and offers a newer one in a popup (on by default); **Update now** downloads the win64 zip, checks its SHA-256 against the one GitHub lists, moves the new files over the old ones and restarts. Settings, saves and the game are not in the zip, so they stay. |
 

@@ -91,6 +91,7 @@ public:
     const Prop* Has(const Group& g, std::string_view key) const;
     std::string Text(const Group& g, std::string_view key) const;  // "" when missing or no string
     Stored Copy(std::string_view group, std::string_view key);     // throws when missing
+    Values All(std::string_view group) const;                      // everything in it; throws when missing
     Value Plus(std::string_view group, std::string_view key, int more) const;  // a number of the group, raised
 
     void Change(Group& g, const Values& values);

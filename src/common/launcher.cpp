@@ -504,9 +504,9 @@ const char* Note(int row) {
             if (!Dlc().Any()) return "Import your copy of the DLC first: the row above.";
             return "Maps: Split Screen and System Link. Planes and modes: System Link. A change prepares the game's code again (about a minute).";
         case kDlcCampaign:
-            if (!Dlc().planes) return "Import your copy of the DLC planes first: the Import row.";
+            if (!Dlc().planes) return "A mod: an upgrade for the Mini-Gyro in the campaign. With your copy of the DLC imported, its four planes too.";
             if (!g_planes_lack.empty()) return g_planes_lack.c_str();
-            return "A mod: the DLC planes in the campaign, with upgrades, stats and prices of its own. Saves keep them; a change restarts a mission in progress.";
+            return "A mod: the DLC planes and a Mini-Gyro upgrade in the campaign; upgrades and prices are its own. Saves keep them; a change restarts a mission in progress.";
         case kUpdate: {
             static std::string note;  // the returned pointer outlives this frame's call
             switch (updater::GetState()) {
@@ -570,7 +570,7 @@ const char* Note(int row) {
             else if (st.complete) note = "The game's textures upscaled by AI (Real-ESRGAN, 2x) on your PC, with a sharper flight HUD, menu icons and button pictures; your own texture pack wins.";
             else if (AiFailed(ai_movies::Job::Textures)) note = ai_movies::Message() + "   Enter carries on.";
             else if (ai_movies::Running()) note = "Waits until the AI cutscenes are made.";
-            else if (campaign_planes::g_on) note = "Enter: sharpens textures and the campaign planes mod's paint with Real-ESRGAN on your graphics card (45 MB download, a few minutes).";
+            else if (campaign_planes::g_on && Dlc().planes) note = "Enter: sharpens textures and the campaign planes mod's paint with Real-ESRGAN on your graphics card (45 MB download, a few minutes).";
             else note = "Optional. Enter: downloads Real-ESRGAN (45 MB) once, then upscales the game's textures on your graphics card (a few minutes).";
             return note.c_str();
         }
@@ -625,7 +625,7 @@ std::string Value(int row) {
         case kSave: return save_job::Requested() ? "On start" : "Import...";
         case kDlcImport: return dlc::Running() ? "Importing..." : Dlc().Any() ? Dlc().Text() : "Choose...";
         case kDlcOn: return dlc::g_on && Dlc().Any() ? "On" : "Off";
-        case kDlcCampaign: return campaign_planes::g_on && Dlc().planes ? "On" : "Off";
+        case kDlcCampaign: return campaign_planes::g_on ? "On" : "Off";
         case kUpdate:
             switch (updater::GetState()) {
                 case updater::State::Checking: return "Checking...";
@@ -836,7 +836,6 @@ void Change(int row, int d) {
             dlc::g_on = !dlc::g_on;
             break;
         case kDlcCampaign:
-            if (!Dlc().planes) return;
             campaign_planes::g_on = !campaign_planes::g_on;
             break;
         case kUpdate:

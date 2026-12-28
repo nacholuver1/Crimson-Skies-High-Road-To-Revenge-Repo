@@ -26,12 +26,16 @@ Picture Surface(const Picture& skin, int w, int h, const std::vector<Box>& dull)
 struct View {
     double yaw, pitch, scale;
     Vec middle;
+    bool rotor = false;  // with the standing propellers too
 };
 Picture DrawPlane(const Bytes& model, const std::map<std::string, Picture>& skins, const View& view);
 
 struct Bars {  // the planes of the game whose bars for armour, speed and weapon it borrows
     const char* plane[3];
+    int blocks[3] = {};  // only so many of the bar's blocks; 0: all
 };
+// in place of a name: the Mini-Gyro's, which comes in one piece from its sign. No other sign has a G
+constexpr char kMiniGyroWord[] = "*";
 Picture Sign(const Pictures& stock, const std::string& name, const Bars& bars, bool upgraded);
 Picture UpgradePage(const Pictures& stock, const std::string& name, const Bars& bars, bool upgraded, const Picture& plane);
 

@@ -46,7 +46,7 @@ namespace {
 using campaign::Bytes;
 using file_tools::ReadFile;
 
-constexpr char kRecipe[] = "campaign planes 3";  // another value makes the files again
+constexpr char kRecipe[] = "campaign planes 4";  // another value makes the files again
 
 struct GameFile {
     const char* name;
@@ -431,45 +431,47 @@ void PrepareUpdate(const std::string& recipe, uint32_t planes) {
 }
 
 // what Prepare decided, for Start
-uint32_t g_planes = 0;  // one bit each
+bool g_used = false;    // the made files are used
+uint32_t g_planes = 0;  // the downloads' planes in them, one bit each; there may be none
 bool g_scenes = false;
-std::string g_why;      // the planes are asked for and left out
+std::string g_why;      // the mod is asked for and left out
 
 void Prepare(const Bytes& xbe) {
-    g_planes = 0, g_scenes = false, g_why.clear();
+    g_used = false, g_planes = 0, g_scenes = false, g_why.clear();
     try {
         std::string why, recipe;
+        bool used = false;
         uint32_t planes = 0;
         if (On()) {
             Packs packs = ReadPacks();
             if (packs.damaged) {
                 const std::string names = Names(packs.damaged);
                 LOGE("campaign planes: damaged and left out: %s", names.c_str());
-                if (packs.have) app::PostNote("Damaged, so not in the campaign: " + names + ". Import the DLC again.");
+                app::PostNote("Damaged, so not in the campaign: " + names + ". Import the DLC again.");
             }
             recipe = Recipe(packs);
-            if (!packs.have) {
-                why = packs.damaged ? "the imported planes are damaged. Import the DLC again." : "none of the four downloadable planes is imported.";
-            } else if (!campaign_hooks::Fits(xbe)) {
-                why = "this edition of the game is not one they work with.";
+            if (!campaign_hooks::Fits(xbe)) {
+                why = "this edition of the game is not one it works with.";
             } else {
+                used = true;
                 planes = packs.have;
                 try {
                     if (!Ready(recipe)) {
                         LOGR("campaign planes: making the files");
                         Make(packs, recipe, kernel::MountedDisc(), [](double, const char*) {});
                     }
-                    if (dlc::Merged()) PrepareUpdate(recipe, planes);
+                    if (planes && dlc::Merged()) PrepareUpdate(recipe, planes);
                 } catch (const std::exception& e) {
                     why = std::string(e.what()) + ".";
-                    planes = 0;
+                    used = false, planes = 0;
                 }
             }
         }
-        if (!Switch(planes ? recipe : std::string())) {
-            if (planes) why = "the game's cache could not be cleared.";
-            planes = 0;
+        if (!Switch(used ? recipe : std::string())) {
+            if (used) why = "the game's cache could not be cleared.";
+            used = false, planes = 0;
         }
+        g_used = used;
         g_planes = planes;
         g_scenes = planes && campaign_scenes::Fits(xbe);
         g_why = why;
@@ -482,20 +484,20 @@ void Prepare(const Bytes& xbe) {
 
 void Start(bool update_good) {
     if (g_planes && !update_good) {
-        g_planes = 0;
+        g_used = false, g_planes = 0;
         g_why = "the title update's data could not be put on the emulated hard disk.";
         Switch({});
     }
-    if (g_planes) {
+    if (g_used) {
         for (const MadeFile& f : kOutputs) kernel::OverlayFile(f.name, (Folder() / f.name).string());
 #ifdef _WIN32
         gpu::texturedumper::AddFolder(Folder() / kPaint);
 #endif
-        LOGR("campaign planes: on (%s)", Names(g_planes).c_str());
+        LOGR("campaign planes: on (%s)", g_planes ? Names(g_planes).c_str() : "without the downloadable planes");
     } else if (!g_why.empty()) {
         Without(g_why);
     }
-    campaign_hooks::Set(g_planes);
+    campaign_hooks::Set(g_planes, g_used);  // the Mini-Gyro's upgrade needs no download
     campaign_scenes::Set(g_scenes ? g_planes : 0);
 }
 
@@ -513,11 +515,10 @@ int Run(const std::string& game) {
         say(0, "Reading the downloadable planes");
         if (Packs p = ReadPacks(); !p.have || p.damaged) {  // damaged ones are replaced when the download is at hand
             dlc::Result r = dlc::ImportGiven();
-            if (!r.ok && !p.have) why = r.message;
+            if (!r.ok && !p.have && r.found) why = r.message;  // nothing to import is no failure: the mod works without
         }
         Packs packs = ReadPacks();
         const uint32_t have = packs.have;
-        if (why.empty() && !have) why = "There is no plane among the imported DLC.";
         if (why.empty() && !Ready(Recipe(packs))) {
             std::unique_ptr<kernel::Disc> disc = OpenGame(why);
             if (why.empty()) Make(packs, Recipe(packs), disc.get(), say);
@@ -527,7 +528,7 @@ int Run(const std::string& game) {
             std::string named = std::exchange(app::Get().game_path, game);
             app::Save();
             app::Get().game_path = named;
-            std::string text = "Campaign planes: " + Names(have) + ".";
+            std::string text = have ? "Campaign planes: " + Names(have) + "." : "Campaign planes: only the Mini-Gyro's upgrade.";
             if (std::string lacks = LacksText(packs); !lacks.empty()) text += " " + lacks;
             say(1, text.c_str());
             return 0;
@@ -535,7 +536,7 @@ int Run(const std::string& game) {
     } catch (const std::exception& e) {
         why = e.what();
     }
-    std::printf("progress 1.000 Failed: %s\n", why.c_str());
+    say(1, ("Failed: " + why).c_str());
     return 1;
 }
 #endif

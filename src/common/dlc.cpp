@@ -719,8 +719,8 @@ Result Import(const fs::path& given) {
         if (!left) return {false, "There is far more in it than the DLC. Choose the DLC's own folder or .zip."};
         if (!damaged.empty()) return {false, "The files are damaged or incomplete: " + damaged + "."};
         if (!unknown.empty()) return {false, "Not the files as they were published, so not imported: " + unknown + "."};
-        return {false, european ? "Only the European title update was found. The USA (NTSC) one is needed."
-                                : "No Crimson Skies DLC was found there."};
+        if (european) return {false, "Only the European title update was found. The USA (NTSC) one is needed."};
+        return {false, "No Crimson Skies DLC was found there.", false};
     }
     Installed now = Check();
     std::string text = "Imported: " + now.Text() + ".";
@@ -739,10 +739,14 @@ Result Import(const fs::path& given) {
 Result ImportGiven() {
     fs::path source = Argument(L"--import-dlc").value_or(fs::path());
     if (source.empty()) source = Argument(L"--dlc-files").value_or(fs::path());
-    if (source.empty()) source = InDlcFolder();
-    if (std::error_code ec; !fs::exists(source, ec))
-        return {false, "No downloaded content was found. Choose its .zip, or put it in the folder dlc beside the game."};
-    return Import(source);
+    const bool named = !source.empty();
+    if (!named) source = InDlcFolder();
+    std::error_code ec;
+    if (!fs::exists(source, ec))
+        return {false, "No downloaded content was found. Choose its .zip, or put it in the folder dlc beside the game.", named};
+    Result r = Import(source);
+    if (named || fs::is_regular_file(source, ec)) r.found = true;  // a .zip in dlc\ was put there to be imported
+    return r;
 }
 
 Plane ReadPlane(const char* plane, Bytes& zip) {

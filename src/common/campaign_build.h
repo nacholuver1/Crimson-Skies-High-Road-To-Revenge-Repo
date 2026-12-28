@@ -8,6 +8,9 @@
 // multiplayer and have no upgrade, price or place in the story, so those are this port's: every plane of the game gains
 // 50 top speed, 30 boost speed and 1200 health with its upgrade, and so do these.
 //
+// The Mini-Gyro is the one plane of the campaign without an upgrade. It gets one with the same raise (campaign_minigyro.h),
+// with or without the downloads.
+//
 // Plain C++ without the game or Windows; tools/test_campaign_planes.cpp runs it alone.
 #include <functional>
 #include <string>
@@ -27,7 +30,7 @@ struct Inputs {
     Bytes bridge;     // PandoraBridge.bin
     Bytes airplanes;  // airplanes.zip
     Bytes data;       // data.zip
-    Bytes packs[kPlanes];  // content_pf_<plane>.zip; empty: that plane is left out
+    Bytes packs[kPlanes];  // content_pf_<plane>.zip; empty: that plane is left out, and all of them may be
 };
 struct Outputs {
     Bytes bridge, airplanes, data;

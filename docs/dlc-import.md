@@ -123,8 +123,8 @@ instructions where it has them: the game checks the three map packs, 25 MB each,
 
 ## Linux, macOS and Android
 
-Only the planes can be used there, through the [campaign planes mod](campaign-planes.md): the title update is not merged
-into the game's program, and there is no second controller for split screen. The planes wear the download's own paint.
+Of the downloads only the planes can be used there, through the [campaign planes mod](campaign-planes.md): the title update
+is not merged into the game's program, and there is no second controller for split screen. The planes wear the download's own paint.
 
 - Android: on the start screen, "Import downloaded content (.zip)", then switch on Campaign planes.
 - Linux and macOS: put the .zip (or the pack folders) in the folder `dlc` of the port's data folder, and set
