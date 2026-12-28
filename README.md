@@ -37,7 +37,7 @@ menu's **Demos** (Microsoft's demo launcher, `cdx.xbe`) is not translated; picki
 
 ## Playing
 
-**Experimental downloads:** Linux is on the [1.30.0 release](https://github.com/nacholuver1/Crimson-Skies-High-Road-To-Revenge-Repo/releases/tag/v1.30.0) next to the Windows one, Android on the [1.29.1 release](https://github.com/nacholuver1/Crimson-Skies-High-Road-To-Revenge-Repo/releases/tag/v1.29.1);
+**Experimental Android and Linux downloads** are on the [1.30.0 release](https://github.com/nacholuver1/Crimson-Skies-High-Road-To-Revenge-Repo/releases/tag/v1.30.0) next to the Windows one;
 see [Android](#android-experimental) and [Steam Deck and Linux](#steam-deck-and-linux). On Windows:
 
 1. Download the latest `-win64.zip` from [Releases](../../releases) and unzip it anywhere. It is portable.
@@ -98,7 +98,7 @@ The cheats also work in the Linux build and the macOS source build (`--cheat_amm
 
 ### Android (experimental)
 
-`CrimsonSkies-Android-arm64.apk` (version 1.29.1) is on the [1.29.1 release](https://github.com/nacholuver1/Crimson-Skies-High-Road-To-Revenge-Repo/releases/tag/v1.29.1). The app contains no
+`CrimsonSkies-Android-arm64.apk` (version 1.30.0) is on the [1.30.0 release](https://github.com/nacholuver1/Crimson-Skies-High-Road-To-Revenge-Repo/releases/tag/v1.30.0). The app contains no
 game data: on first start the phone builds the game from your own disc image.
 
 1. You need a 64-bit ARM phone with Android 11 or newer and Vulkan 1.1, your own USA disc image (`.iso`), about 4.5 GB
