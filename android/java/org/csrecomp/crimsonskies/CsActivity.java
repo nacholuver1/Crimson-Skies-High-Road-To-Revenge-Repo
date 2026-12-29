@@ -31,8 +31,10 @@ public class CsActivity extends SDLActivity {
     protected void onCreate(Bundle state) {
         super.onCreate(state);
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        Display.requestRefresh(this);
         // no layout: the libraries did not load, and SDL shows its error
         if (mLayout != null) {
+            Display.hintFrameRate(this, mSurface.getHolder());
             touch = new TouchControlsView(this);
             mLayout.addView(touch, new ViewGroup.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
@@ -160,6 +162,7 @@ public class CsActivity extends SDLActivity {
         all.add(iso);
         Cheats.addArguments(this, all);  // first: a test's own --option comes later and wins
         Extras.addArguments(this, all);
+        Display.addArguments(this, all);
         all.addAll(Arrays.asList((args == null ? "--renderer vulkan" : args.trim()).split(" +")));
         return all.toArray(new String[0]);
     }

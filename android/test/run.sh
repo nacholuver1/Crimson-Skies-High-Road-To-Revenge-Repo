@@ -14,3 +14,8 @@ command -v cygpath >/dev/null 2>&1 && O=$(cygpath -m "$O")
 "${J}javac" -nowarn -d "$O" "$T/../java/org/csrecomp/crimsonskies/SetupLogic.java" "$T/org/csrecomp/crimsonskies/SetupLogicTest.java"
 "${J}java" -cp "$O" org.csrecomp.crimsonskies.SetupLogicTest
 rm -rf "$O"
+O=$(mktemp -d)
+command -v cygpath >/dev/null 2>&1 && O=$(cygpath -m "$O")
+"${J}javac" -nowarn -d "$O" "$T/../java/org/csrecomp/crimsonskies/DisplayChoices.java" "$T/org/csrecomp/crimsonskies/DisplayChoicesTest.java"
+"${J}java" -cp "$O" org.csrecomp.crimsonskies.DisplayChoicesTest
+rm -rf "$O"

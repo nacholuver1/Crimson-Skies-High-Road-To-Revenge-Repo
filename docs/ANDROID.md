@@ -16,6 +16,11 @@ The app contains no game data and no game code. On first start your phone builds
 
 After an app update the game is prepared again (a few minutes). Do not move or delete your disc image: the game reads it where it is.
 
+## Display
+On the start screen, under **Display**:
+- **Original 4:3 picture**: for 4:3 screens, or to see the game as on a 4:3 TV. Off (the default) is 16:9 widescreen.
+- **Frame rate**: tap to change. 30 (the original), 60 (the default), and 90, 120, 144, 165 or 240 where the screen can show it. A higher rate needs more of the device and more battery.
+
 ## Controls
 - Controller (Bluetooth, or USB): the Xbox layout.
 - Touch controls appear when no controller is connected.

@@ -42,6 +42,29 @@
       "defaults": { "render_percent": "100" }
     },
     {
+      "id": "original_aspect", "label": "Aspect ratio", "group": "Display",
+      "help": "Widescreen is 16:9. Original 4:3 shows the game as on a 4:3 TV.",
+      "choices": [
+        { "label": "Widescreen (16:9)", "set": { "original_aspect": "false" } },
+        { "label": "Original 4:3", "set": { "original_aspect": "true" } }
+      ],
+      "defaults": { "original_aspect": "false" }
+    },
+    {
+      "id": "game_fps", "label": "Frame rate", "group": "Display",
+      "help": "30 is the original. Set it to your screen's refresh rate: the game's speed stays right at any of them.",
+      "choices": [
+        { "label": "30 (original)", "set": { "game_fps": "30" } },
+        { "label": "60", "set": { "game_fps": "60" } },
+        { "label": "90", "set": { "game_fps": "90" } },
+        { "label": "120", "set": { "game_fps": "120" } },
+        { "label": "144", "set": { "game_fps": "144" } },
+        { "label": "165", "set": { "game_fps": "165" } },
+        { "label": "240", "set": { "game_fps": "240" } }
+      ],
+      "defaults": { "game_fps": "60" }
+    },
+    {
       "id": "cheat_health", "label": "Invincible", "group": "Cheats",
       "help": "The game's own god cheat, at every spawn.",
       "choices": [

@@ -36,6 +36,7 @@ import java.io.PrintWriter;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.StandardCopyOption;
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -63,7 +64,7 @@ public class SetupActivity extends Activity {
     private TextView text;
     private ProgressBar bar;
     private Button choose, retry, play, licences;
-    private View cheats, extras;
+    private View cheats, extras, display;
     private Button importDlc;
     private TextView importText;
     private boolean started;  // the game was launched from this screen
@@ -103,6 +104,7 @@ public class SetupActivity extends Activity {
         play.setTextSize(20);
         play.setOnClickListener(v -> play());
         play.setVisibility(View.GONE);  // until the game is ready
+        display = displayBox();
         cheats = cheatSwitches();
         extras = extrasBox();
         page.addView(title);
@@ -112,6 +114,7 @@ public class SetupActivity extends Activity {
         page.addView(choose);
         page.addView(retry);
         page.addView(play);
+        page.addView(display);
         page.addView(extras);
         page.addView(cheats);
         licences = new Button(this, null, android.R.attr.borderlessButtonStyle);
@@ -165,6 +168,7 @@ public class SetupActivity extends Activity {
             if (appeared) {
                 play.requestFocus();  // a controller's A starts
             }
+            display.setVisibility(ready ? View.VISIBLE : View.GONE);
             cheats.setVisibility(ready ? View.VISIBLE : View.GONE);
             extras.setVisibility(ready ? View.VISIBLE : View.GONE);
             play.setEnabled(!importing);  // the game must not read the files while they are written
@@ -213,6 +217,33 @@ public class SetupActivity extends Activity {
         list.setAdapter(new ArrayAdapter<>(this, android.R.layout.simple_list_item_1, all.split("\n")));
         list.setDivider(null);
         new AlertDialog.Builder(this).setTitle("Licences").setView(list).setPositiveButton("Close", null).show();
+    }
+
+    /** The picture's shape and the frame rate, kept between starts. */
+    private View displayBox() {
+        LinearLayout box = new LinearLayout(this);
+        box.setOrientation(LinearLayout.VERTICAL);
+        box.setPadding(0, 32, 0, 0);
+        TextView heading = new TextView(this);
+        heading.setText("Display");
+        heading.setTextSize(18);
+        box.addView(heading);
+        Switch shape = new Switch(this);
+        shape.setText("Original 4:3 picture (off: 16:9 widescreen)");
+        shape.setTextSize(16);
+        shape.setPadding(24, 20, 48, 20);
+        tint(shape);
+        shape.setChecked(Display.original43(this));
+        shape.setOnCheckedChangeListener((view, on) -> Display.setOriginal43(this, on));
+        box.addView(shape);
+        Button rate = new Button(this);
+        rate.setText("Frame rate: " + Display.fps(this));
+        rate.setOnClickListener(v -> {
+            Display.setFps(this, DisplayChoices.next(Display.rates(this), Display.fps(this)));
+            rate.setText("Frame rate: " + Display.fps(this));
+        });
+        box.addView(rate);
+        return box;
     }
 
     /** The downloaded planes: the import of the player's own copy, and the switch that puts them in the story. */

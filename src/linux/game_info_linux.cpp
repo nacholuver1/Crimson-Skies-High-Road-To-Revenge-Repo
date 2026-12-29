@@ -1,6 +1,7 @@
 // Linux milestone M0: what the runtime asks of the game, without the Windows only launcher, updater, keyboard and
 // mouse, flight stick, overlays and Store import (src/common/game_info.cpp is the Windows file). Of its options only the
-// cheats are here: in settings.toml, on the command line (--cheat_ammo) and on F5-F10 in game.
+// frame rate, the downloaded content and the cheats are here: in settings.toml and on the command line (--game_fps=120,
+// --cheat_ammo), the cheats on F5-F10 in game too.
 #include <algorithm>
 #include <filesystem>
 #include <fstream>
@@ -8,6 +9,7 @@
 #include <string>
 #include <vector>
 
+#include "app/app.h"
 #include "app/game_info.h"
 #include "common/campaign_build.h"
 #include "common/campaign_hooks.h"
@@ -20,7 +22,10 @@
 #include "common/frame_rate.h"
 
 namespace {
-void Startup() { frame_rate::Init(); }
+void Startup() {
+    frame_rate::Init();
+    LOGR("display: game_fps %u, original_aspect %d", frame_rate::Fps(), int(app::Get().original_aspect));
+}
 
 // what the player put in <data>/dlc, and the size and time of each file: a new or replaced download shows as a change
 std::string Listing(const std::vector<std::filesystem::path>& sources) {
@@ -109,7 +114,8 @@ const app::GameInfo app::kGame = {
     .splash = L"splash",
     .missing = L"Pass the game: its disc image (.iso), or the folder with default.xbe.",
     .images = {{"default.xbe", "CrimsonSkies"}},
-    .options = {{"cheat_health", &cheats::g_health, nullptr},
+    .options = {{"game_fps", nullptr, &frame_rate::g_fps},  // 30 (original) to 240
+                {"cheat_health", &cheats::g_health, nullptr},
                 {"cheat_ammo", &cheats::g_ammo, nullptr},
                 {"cheat_boost", &cheats::g_boost, nullptr},
                 {"cheat_planes", &cheats::g_planes, nullptr},

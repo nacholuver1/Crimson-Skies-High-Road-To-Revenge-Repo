@@ -40,6 +40,12 @@ Picture sharpness
   100 is the default, 67 on a 1280x720 window is about the original 480 lines, above 100 draws bigger and averages
   down. From 20 to 300; the command line wins over the file.
 
+Screen shape and frame rate
+  Add --original_aspect for the original 4:3 picture, and --game_fps=120 (30 to 240, 60 is the default) for the
+  frame rate, or put these lines in data/settings.toml:
+    original_aspect = true
+    game_fps = 120
+
 Cheats
   All off by default. Turn one on in the start command (--cheat_ammo, or --cheat_ammo=0 for off), with a line in
   data/settings.toml (cheat_ammo = true), or with its key while you play. The command line wins over the file.
