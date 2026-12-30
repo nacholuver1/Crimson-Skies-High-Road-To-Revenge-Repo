@@ -37,7 +37,7 @@ menu's **Demos** (Microsoft's demo launcher, `cdx.xbe`) is not translated; picki
 
 ## Playing
 
-**Experimental Android and Linux downloads** are on the [1.30.0 release](https://github.com/nacholuver1/Crimson-Skies-High-Road-To-Revenge-Repo/releases/tag/v1.30.0) next to the Windows one;
+**Experimental Android and Linux downloads** are on the [1.30.2 release](https://github.com/nacholuver1/Crimson-Skies-High-Road-To-Revenge-Repo/releases/tag/v1.30.2) next to the Windows one;
 see [Android](#android-experimental) and [Steam Deck and Linux](#steam-deck-and-linux). On Windows:
 
 1. Download the latest `-win64.zip` from [Releases](../../releases) and unzip it anywhere. It is portable.
@@ -72,8 +72,8 @@ Needs Windows 10 or 11, 64-bit, and a Direct3D 12 GPU. The player guide is [rele
 
 ### Steam Deck and Linux
 
-**Linux PC, testers wanted:** there is an experimental native Linux build (version 1.30.1), on the
-[1.30.0 release](https://github.com/nacholuver1/Crimson-Skies-High-Road-To-Revenge-Repo/releases/tag/v1.30.0). It has had little testing: controllers, audible sound, saving and finishing a
+**Linux PC, testers wanted:** there is an experimental native Linux build (version 1.30.2), on the
+[1.30.2 release](https://github.com/nacholuver1/Crimson-Skies-High-Road-To-Revenge-Repo/releases/tag/v1.30.2). It has had little testing: controllers, audible sound, saving and finishing a
 mission are untested. You need clang 16 or newer and a Vulkan driver; the release notes and the `README-linux.txt` in
 the download give the setup, and the [earlier test notes](https://github.com/nacholuver1/Crimson-Skies-High-Road-To-Revenge-Repo/releases/tag/v1.27.0-linux-test5) list the keys. It can fly the downloadable planes through
 the [campaign planes mod](docs/campaign-planes.md). It does not support the Steam Deck or SteamOS yet.
@@ -98,7 +98,7 @@ The cheats also work in the Linux build and the macOS source build (`--cheat_amm
 
 ### Android (experimental)
 
-`CrimsonSkies-Android-arm64.apk` (version 1.30.1) is on the [1.30.0 release](https://github.com/nacholuver1/Crimson-Skies-High-Road-To-Revenge-Repo/releases/tag/v1.30.0). The app contains no
+`CrimsonSkies-Android-arm64.apk` (version 1.30.2) is on the [1.30.2 release](https://github.com/nacholuver1/Crimson-Skies-High-Road-To-Revenge-Repo/releases/tag/v1.30.2). The app contains no
 game data: on first start the phone builds the game from your own disc image.
 
 1. You need a 64-bit ARM phone with Android 11 or newer and Vulkan 1.1, your own USA disc image (`.iso`), about 4.5 GB

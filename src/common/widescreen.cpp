@@ -185,3 +185,6 @@ void Widescreen_Scale(X86Context& ctx, uint8_t* base) {
     std::memcpy(base + ctx.esp, &x, 4);
     std::memcpy(base + ctx.esp + 4, &y, 4);
 }
+
+// the letterbox bars' rectangle is exclusive already: true skips the game taking a pixel off its far edges
+bool Widescreen_FullBars(X86Context&, uint8_t*) { return true; }
